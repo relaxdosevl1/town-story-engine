@@ -1,0 +1,298 @@
+{
+ "cast": {
+  "milo": "milo",
+  "mom": "mom"
+ },
+ "beats": [
+  {
+   "text": "In this town, your mirror shows who will knock on your door next.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -5.5, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "shock", "at": "w0"},
+    {"who": "milo", "do": "backwards", "dist": 5.5, "dur": 0.9, "at": "w0"}
+   ],
+   "sfx": [
+    ["whoosh", "w0", 0.5],
+    ["boing", "w0", 0.4]
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": 15, "move": "push", "amount": 0.45, "follow": true, "punch": "w0+0.05"},
+    {"at": "w7", "on": "milo", "size": "close", "height": "chest", "az": -20, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "If you see yourself, do not open it.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, 0, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "worried", "at": "w0"},
+    {"who": "milo", "do": "look", "turn": 20, "at": "w3"},
+    {"who": "milo", "do": "shock", "at": "w6"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.2},
+    {"at": "w4", "on": "milo", "size": "medium", "height": "chest", "az": -30, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "Milo's mom locked the house three times every night.",
+   "set": "driveway",
+   "look": "night",
+   "place": {
+    "mom": [16, -24, 0]
+   },
+   "do": [
+    {"who": "mom", "do": "face", "face": "neutral", "at": "w0"},
+    {"who": "mom", "do": "nod", "at": "w6"}
+   ],
+   "signs": [
+    {"text": "3 LOCKS", "over": "mom", "show": "w5", "hide": "w9", "color": "#facc15", "size": 0.9}
+   ],
+   "shots": [
+    {"at": "w0", "on": "mom", "size": "medium", "height": "chest", "az": 15, "move": "push", "amount": 0.25},
+    {"at": "w5", "on": "mom", "size": "close", "height": "chest", "az": -15, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "Family knocks three times, she said. Anything else, you don't answer.",
+   "set": "driveway",
+   "look": "night",
+   "place": {
+    "mom": [15, -23, 0],
+    "milo": [19, -22.5, -10]
+   },
+   "do": [
+    {"who": "mom", "do": "face", "face": "angry", "at": "w0"},
+    {"who": "mom", "do": "nod", "at": "w4"},
+    {"who": "milo", "do": "face", "face": "worried", "at": "w6"},
+    {"who": "milo", "do": "shock", "at": "w9"}
+   ],
+   "signs": [
+    {"text": "3 KNOCKS = FAMILY", "over": "mom", "show": "w0", "hide": "w6", "color": "#facc15", "size": 0.75}
+   ],
+   "shots": [
+    {"at": "w0", "on": ["mom", "milo"], "size": "group", "height": "chest", "az": 0, "move": "push", "amount": 0.2},
+    {"at": "w6", "on": "milo", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "At midnight, Milo woke up to three slow knocks.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, 0, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "worried", "at": "w0"},
+    {"who": "milo", "do": "shock", "at": "w7"}
+   ],
+   "sfx": [
+    ["thud", "w6", 0.5],
+    ["thud", "w7", 0.5],
+    ["thud", "w8", 0.5]
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": -15, "move": "push", "amount": 0.25},
+    {"at": "w5", "on": "milo", "size": "close", "height": "chest", "az": 15, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "He checked the mirror. It showed him at the door, smiling.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "worried", "at": "w0"},
+    {"who": "milo", "do": "shock", "at": "w5"},
+    {"who": "milo", "do": "face", "face": "happy", "at": "w9"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.2},
+    {"at": "w5", "on": "milo", "size": "medium", "height": "chest", "az": -25, "move": "push", "amount": 0.25}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "But Milo was right there, in his bedroom.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "sus", "at": "w0"},
+    {"who": "milo", "do": "look", "turn": -20, "at": "w3"},
+    {"who": "milo", "do": "shock", "at": "w6"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "close", "height": "chest", "az": -10, "move": "push", "amount": 0.2},
+    {"at": "w4", "on": "milo", "size": "medium", "height": "chest", "az": 20, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "The knocks got louder. Then his phone lit up.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "worried", "at": "w0"},
+    {"who": "milo", "do": "hold", "item": "phone", "at": "w5", "until": "end"},
+    {"who": "milo", "do": "face", "face": "shock", "at": "w5"}
+   ],
+   "sfx": [
+    ["thud", "w0", 0.6],
+    ["thud", "w1", 0.6]
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": -20, "move": "push", "amount": 0.25},
+    {"at": "w5", "on": "milo", "size": "close", "height": "chest", "az": 15, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "Mom: I'm still at work. Do not open the door.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "hold", "item": "phone", "at": "w0", "until": "end"},
+    {"who": "milo", "do": "face", "face": "worried", "at": "w0"},
+    {"who": "milo", "do": "shock", "at": "w8"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "close", "height": "chest", "az": -15, "move": "push", "amount": 0.2},
+    {"at": "w5", "on": "milo", "size": "medium", "height": "chest", "az": 20, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "The knocking stopped. The house went quiet.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "neutral", "at": "w0"},
+    {"who": "milo", "do": "look", "turn": 15, "at": "w4"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": 10, "move": "push", "amount": 0.25},
+    {"at": "w3", "on": "milo", "size": "close", "height": "chest", "az": -15, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "Milo laughed. It was over. Just a trick of the light.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "happy", "at": "w0"},
+    {"who": "milo", "do": "face", "face": "neutral", "at": "w5"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "close", "height": "chest", "az": -10, "move": "push", "amount": 0.2},
+    {"at": "w5", "on": "milo", "size": "medium", "height": "chest", "az": 25, "move": "push", "amount": 0.25}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "He moved to the mirror to cover it.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "neutral", "at": "w0"},
+    {"who": "milo", "do": "pose", "pose": {"rarm.swing": 85, "rarm.raise": -5, "torso.pitch": 8}, "at": "w3"},
+    {"who": "milo", "do": "face", "face": "worried", "at": "w5"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": -20, "move": "push", "amount": 0.25},
+    {"at": "w4", "on": "milo", "size": "close", "height": "chest", "az": 15, "move": "push", "amount": 0.2}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "The glass was empty. Milo wasn't in it.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "worried", "at": "w0"},
+    {"who": "milo", "do": "shock", "at": "w4"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "close", "height": "chest", "az": 0, "move": "push", "amount": 0.25},
+    {"at": "w4", "on": "milo", "size": "medium", "height": "chest", "az": -25, "move": "push", "amount": 0.25}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "Behind him, his own voice said: family knocks three times.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "shock", "at": "w0"},
+    {"who": "milo", "do": "look", "turn": 35, "at": "w3"},
+    {"who": "milo", "do": "face", "face": "worried", "at": "w7"}
+   ],
+   "sfx": [
+    ["thud", "w7", 0.5],
+    ["thud", "w8", 0.5],
+    ["thud", "w9", 0.5]
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.25},
+    {"at": "w5", "on": "milo", "size": "medium", "height": "chest", "az": -20, "move": "push", "amount": 0.25}
+   ],
+   "life": [0, 0]
+  },
+  {
+   "text": "In this town, your mirror shows who will knock next. Tonight, it showed Milo.",
+   "set": "bedroom",
+   "look": "hall_night",
+   "place": {
+    "milo": [0, -6, 0]
+   },
+   "do": [
+    {"who": "milo", "do": "face", "face": "shock", "at": "w0"},
+    {"who": "milo", "do": "face", "face": "evil", "at": "w10"}
+   ],
+   "shots": [
+    {"at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": -15, "move": "push", "amount": 0.3},
+    {"at": "w6", "on": "milo", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.25},
+    {"at": "w10", "on": "milo", "size": "close", "height": "chest", "az": -5, "move": "push", "amount": 0.35}
+   ],
+   "life": [0, 0]
+  }
+ ]
+}

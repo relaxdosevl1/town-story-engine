@@ -1,0 +1,11 @@
+{
+  "voice": {
+    "provider": "edge",
+    "speed": 1.1,
+    "edge_voice": "en-US-ChristopherNeural",
+    "kokoro_voice": "am_puck",
+    "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "blender": "",
+  "render_jobs": 1
+}
