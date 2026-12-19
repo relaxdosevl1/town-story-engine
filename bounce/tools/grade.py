@@ -1,13 +1,17 @@
-"""Vivid colour grade applied to rendered frames (post, no re-render needed).
+"""Colour grade applied to rendered frames (post, no re-render needed).
 
-    python bounce/tools/grade.py <src_dir> <dst_dir> [--preset vivid] [--jobs N]
+    python bounce/tools/grade.py <src_dir> <dst_dir> [--preset horror] [--jobs N]
 
-Target look (user references 2026-11-18): saturated, contrasty, warm-lit Roblox renders - bright colour that
-reads instantly on a phone, never flat or washed. Order of operations, in display (sRGB) space:
+Presets:
+  horror  (default, user 2026-12-19): dark, cold horror tone - lower brightness, cold blue/green shadows, high
+          contrast, low saturation, soft vignette. The story pipeline uses this in post unless --grade none.
+  vivid   saturated, contrasty, warm-lit Roblox renders (user reference 2026-11-18).
+Order of operations, in display (sRGB) space:
   1. local contrast ("clarity"): luminance detail against a wide blur, so shapes separate from the background
   2. S-curve contrast pivoting on mid grey, with a slightly deeper black point
   3. vibrance: muted colours get a big chroma boost, already-strong colours a small one (no clipping skin/red)
   4. warmth on everything that is not sky-blue (warm subjects against a cool sky = complementary contrast)
+  5. cold blue / green shadow tint and vignette (horror preset)
 """
 import argparse
 import glob
@@ -18,6 +22,11 @@ import cv2
 import numpy as np
 
 PRESETS = {
+    # dark cold horror tone (user 2026-12-19): sRGB, after the S-curve. gamma > 1 darkens the mids, sat < 1 pulls
+    # colour down, warm < 0 cools the highlights, shadow_cool/green tint the deep shadows, vignette darkens the edges.
+    "horror": dict(clarity=0.42, clarity_sigma=0.024, contrast=0.48, black=0.030, gamma=1.18, vibrance=0.15,
+                   sat=0.76, warm=-0.06, shadow_cool=0.10, shadow_green=0.05, green_damp=0.15, green_warm=0.0,
+                   vignette=0.45),
     # v2 (user 2026-11-18: "slightly brighter, slightly less contrast and saturation, don't change it a lot")
     "vivid": dict(clarity=0.35, clarity_sigma=0.022, contrast=0.30, black=0.012, gamma=0.93, vibrance=0.55,
                   sat=1.05, warm=0.04, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
@@ -54,8 +63,17 @@ def grade(rgb, p):
     w = p["warm"] * (1 - sky) * np.clip(L[..., 0] * 2, 0, 1)
     x[..., 0] = r * (1 + w)
     x[..., 2] = b * (1 - w)
-    sh = p["shadow_cool"] * np.clip(1 - L[..., 0] * 3, 0, 1)
+    deep = np.clip(1 - L[..., 0] * 3, 0, 1)
+    sh = p.get("shadow_cool", 0.0) * deep
     x[..., 2] += sh
+    x[..., 1] += p.get("shadow_green", 0.0) * deep
+    # 5. vignette: soft dark corners
+    v = p.get("vignette", 0.0)
+    if v > 0:
+        h, w = x.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        r = np.sqrt(((xx - (w - 1) / 2) / ((w - 1) / 2)) ** 2 + ((yy - (h - 1) / 2) / ((h - 1) / 2)) ** 2) / np.sqrt(2)
+        x = x * (1 - v * r ** 2.2)[..., None]
     return np.clip(x, 0, 1)
 
 
@@ -66,7 +84,7 @@ def _one(job):
     cv2.imwrite(dst, (out[..., ::-1] * 255 + 0.5).astype(np.uint8))
 
 
-def grade_files(pairs, preset="vivid", jobs=None):
+def grade_files(pairs, preset="horror", jobs=None):
     # threads, not processes: numpy/cv2 release the GIL, and this is safe to call from any script on Windows
     with ThreadPoolExecutor(jobs or max(1, (os.cpu_count() or 2) - 1)) as ex:
         list(ex.map(_one, [(s, d, preset) for s, d in pairs]))
@@ -76,7 +94,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("dst")
-    ap.add_argument("--preset", default="vivid")
+    ap.add_argument("--preset", default="horror")
     ap.add_argument("--jobs", type=int, default=None)
     a = ap.parse_args()
     os.makedirs(a.dst, exist_ok=True)

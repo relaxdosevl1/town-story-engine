@@ -1,5 +1,5 @@
 # python audio_tools/mix.py [total_seconds]   run inside the clip folder   (reads audio/vo.wav, sfx.json, optional audio/music.(wav|mp3)) -> audio/final_audio.wav
-# numpy only. Builds a quiet upbeat bed if no music file exists, places sound effects, ducks the bed under the voice,
+# numpy only. Builds a quiet dark/tense bed if no music file exists, places sound effects, ducks the bed under the voice,
 # then masters to the reference loudness (-14 LUFS, true peak -1 dB).
 import json, os, sys, wave, subprocess, glob
 import numpy as np
@@ -28,18 +28,35 @@ SFX = {
     'fall': lambda: np.sin(2 * np.pi * np.cumsum(1100 - 800 * (t_(0.5) / 0.5)) / SR) * np.sin(np.pi * t_(0.5) / 0.5) * 0.6,
     'tick': lambda: tone(2400, 0.04, 0.001, (1,)) * 0.5,
 }
-def bed(d):  # 112 bpm, C major I-V-vi-IV, marimba plucks + soft bass + shaker. Deliberately simple and quiet.
-    out = np.zeros(int(d * SR) + SR); beat = 60 / 112; chords = [[261.6, 329.6, 392.0], [196.0, 246.9, 293.7], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6]]
-    def put(x, t, g=1.0):
-        i = int(t * SR)
-        if i < len(out): n = min(len(x), len(out) - i); out[i:i + n] += x[:n] * g
+def bed(d):  # dark horror bed (2026-12-19): low detuned D-minor drone with a minor-second rub, slow noise
+    # swells and a soft heartbeat thump. No melody. Quiet and tense; the mix ducks it under the voice.
+    n = int(d * SR) + SR
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for f, g in ((36.71, 0.55), (73.42, 0.40), (110.0, 0.20), (146.83, 0.12), (155.56, 0.06)):
+        lfo = 0.65 + 0.35 * np.sin(2 * np.pi * (0.04 + 0.017 * f / 73.42) * t + f)
+        out += g * lfo * (np.sin(2 * np.pi * f * t) + 0.22 * np.sin(2 * np.pi * f * 2.004 * t))
+    sw = np.sin(np.pi * np.linspace(0, 1, int(4.2 * SR))) ** 2
+    for k in range(int(d / 7.0) + 1):                 # slow tension swell every ~7 s
+        x = smooth(noise(4.2), int(0.004 * SR)) * sw
+        i = int((k * 7.0 + 1.5) * SR)
+        if i < n:
+            m = min(len(x), n - i)
+            out[i:i + m] += x[:m] * 0.9
+    beat = 1.45                                       # heartbeat: lub-dub, low and soft
     b = 0
-    while b * beat < d:
-        ch = chords[(b // 4) % 4]; step = b % 4
-        put(tone(ch[0] / 2, 0.4, 0.004, (1, 0.5, 0.2)), b * beat, 0.5)
-        put(tone(ch[[0, 2, 1, 2][step]] * 2, 0.3, 0.002, (1, 0.25)), b * beat, 0.35); put(tone(ch[[1, 0, 2, 1][step]] * 2, 0.25, 0.002, (1, 0.25)), (b + 0.5) * beat, 0.28)
-        for k in (0, 0.5): put(smooth(noise(0.05), 3) * env(0.05, 0.002), (b + k) * beat, 0.05)
+    while b * beat < d - 0.35:
+        for off, g in ((0.0, 0.55), (0.22, 0.38)):
+            tt = t_(0.34)
+            th = np.sin(2 * np.pi * np.cumsum(52.0 * np.exp(-tt * 7.0) + 30.0) / SR) * env(0.34, 0.004, 0.34)
+            i = int((b * beat + off) * SR)
+            if i < n:
+                m = min(len(th), n - i)
+                out[i:i + m] += th[:m] * g
         b += 1
+    out = out / (np.abs(out).max() + 1e-9) * 0.7
+    k = min(n // 2, int(1.2 * SR))                    # fade in/out so the loop seam is not audible
+    out[:k] *= np.linspace(0, 1, k); out[-k:] *= np.linspace(1, 0, k)
     return out[:int(d * SR)]
 vo = load('audio/vo.wav'); n = int(float(sys.argv[1]) * SR) if len(sys.argv) > 1 else len(vo) + int(0.35 * SR); pad = lambda x: np.pad(x, (0, max(0, n - len(x))))[:n]; vo = pad(vo)
 mfile = next((f for f in sorted(glob.glob('audio/music.*'))), None)

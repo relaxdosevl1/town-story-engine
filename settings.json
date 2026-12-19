@@ -1,8 +1,10 @@
 {
   "voice": {
     "provider": "edge",
-    "speed": 1.1,
+    "speed": 1.0,
     "edge_voice": "en-US-ChristopherNeural",
+    "edge_rate": "-12%",
+    "edge_pitch": "-10Hz",
     "kokoro_voice": "am_puck",
     "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"
   },

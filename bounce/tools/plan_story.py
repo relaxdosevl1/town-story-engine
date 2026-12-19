@@ -539,7 +539,7 @@ def build_beat(plan, i):
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
         elif verb == "look":
-            A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
+            A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0), dur=d.get("dur", 0.1))
         elif verb == "nod":
             A.nod(a, t)
         elif verb == "shock":

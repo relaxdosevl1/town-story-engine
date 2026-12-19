@@ -91,6 +91,12 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
+LOOKS["horror"] = dict(        # dark horror interior (2026-12-19): cold moonlight, low key, readable faces
+    exposure=-0.35, sat=0.82, contrast=0.18, lift=(0.0, 0.0, 0.0),
+    bloom=0.35, bloom_threshold=0.9, bloom_size=0.55, haze=None,
+    dof=((16.0, 1.5), (10.0, 6.0), (5.5, 9.5)),
+    sun=dict(energy=0.0, elev=40.0, az=40.0, color="#8fa8d8", angle=5.0, shadow=False),
+    ambient=dict(color="#33486e", strength=0.42), lights=0.12, night=True)
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
             "school_hall": "hall", "school_hall_night": "hall_night", "cafeteria": "hall", "bedroom": "room",
             "park": "day", "school_front": "day"}

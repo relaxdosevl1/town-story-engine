@@ -398,12 +398,15 @@ def cafeteria(rng, lk):
 
 def bedroom(rng, lk):
     X, Y, H = 12.0, 10.0, 10.0
-    planks = _noise_mat("planks", "#c98f58", "#b77c48", scale=6.0, rough=0.5, bump=0.1, detail=2)
+    night = bool(lk.get("night")) or lk.get("name") in ("night", "horror")   # dark bedroom (2026-12-19)
+    planks = (_noise_mat("planks", "#2a2320", "#211c19", scale=6.0, rough=0.6, bump=0.1, detail=2) if night
+              else _noise_mat("planks", "#c98f58", "#b77c48", scale=6.0, rough=0.5, bump=0.1, detail=2))
     plane("room_floor", -X - 20, -Y - 20, X + 20, Y + 20, 0.0, planks)
-    wallm = mat("room_wall", "#bfe6dc", 0.8)
-    stripe = mat("room_stripe", "#ffd166", 0.6)
-    trim = mat("trim", "#ffffff", 0.5)
+    wallm = mat("room_wall", "#1c2330" if night else "#bfe6dc", 0.8)
+    stripe = mat("room_stripe", "#2b3446" if night else "#ffd166", 0.6)
+    trim = mat("trim", "#353c4b" if night else "#ffffff", 0.5)
     pcols = [mat("rposter%d" % i, c, 0.6) for i, c in enumerate(
+        ("#3a2a2e", "#232b3a", "#33301f", "#2c2438", "#1f3330", "#3a3d45") if night else
         ("#ff6f59", "#4361ee", "#ffd23f", "#7b2cbf", "#06d6a0", "#ffffff"))]
 
     def wall(name, c, size, p, n, extra=None):
@@ -420,26 +423,27 @@ def bedroom(rng, lk):
         out = []
         out.append(mirror((0.0, -Y + 0.46, 4.6), 3.6, 7.2))
         fr = Batch("mirror_frame")
-        wood = mat("frame_wood", "#8a5a33", 0.5)
+        wood = mat("frame_wood", "#2f2a26" if night else "#8a5a33", 0.5)
         fr.box((0.0, -Y + 0.25, 4.6), (4.2, 0.3, 7.8), wood)
         out += fr.build()
         wb = Batch("window")
-        wb.box((7.0, -Y + 0.3, 5.6), (5.0, 0.1, 4.4), emit_mat("bedroom_sky", "#bfe6ff", 1.8))
+        wb.box((7.0, -Y + 0.3, 5.6), (5.0, 0.1, 4.4), emit_mat("bedroom_sky", "#16233c" if night else "#bfe6ff",
+                                                                  0.5 if night else 1.8))
         wb.box((7.0, -Y + 0.35, 5.6), (5.4, 0.2, 0.25), trim)
         wb.box((7.0, -Y + 0.35, 5.6), (0.25, 0.2, 4.8), trim)
-        wb.box((4.1, -Y + 0.5, 5.4), (1.0, 0.4, 6.0), mat("curtain", "#ff5d73", 0.8))
-        wb.box((9.9, -Y + 0.5, 5.4), (1.0, 0.4, 6.0), mat("curtain", "#ff5d73", 0.8))
+        wb.box((4.1, -Y + 0.5, 5.4), (1.0, 0.4, 6.0), mat("curtain", "#4a222b" if night else "#ff5d73", 0.8))
+        wb.box((9.9, -Y + 0.5, 5.4), (1.0, 0.4, 6.0), mat("curtain", "#4a222b" if night else "#ff5d73", 0.8))
         posters(wb, rng, -10.5, -3.0, -Y + 0.1, 4.2, 8.8, 1, pcols, every=(3.4, 4.0))
         out += wb.build()
         return out
 
     def left():                                  # x = -X: bed
         bb = Batch("bed")
-        bb.box((-X + 3.4, -3.0, 0.9), (6.4, 10.5, 1.8), mat("bed_frame", "#8a5a33", 0.6))
-        bb.box((-X + 3.4, -3.0, 2.1), (6.0, 10.0, 0.8), mat("mattress", "#ffffff", 0.7))
-        bb.box((-X + 3.4, -1.6, 2.6), (6.2, 7.4, 0.3), mat("blanket", "#3f7be0", 0.75))
-        bb.box((-X + 3.4, -7.0, 2.8), (4.0, 1.6, 0.8), mat("pillow", "#fff8e6", 0.8))
-        bb.box((-X + 0.4, -3.0, 2.8), (0.5, 10.6, 5.6), mat("headboard", "#8a5a33", 0.6))
+        bb.box((-X + 3.4, -3.0, 0.9), (6.4, 10.5, 1.8), mat("bed_frame", "#2a2420" if night else "#8a5a33", 0.6))
+        bb.box((-X + 3.4, -3.0, 2.1), (6.0, 10.0, 0.8), mat("mattress", "#aeb3bd" if night else "#ffffff", 0.7))
+        bb.box((-X + 3.4, -1.6, 2.6), (6.2, 7.4, 0.3), mat("blanket", "#1f2838" if night else "#3f7be0", 0.75))
+        bb.box((-X + 3.4, -7.0, 2.8), (4.0, 1.6, 0.8), mat("pillow", "#b9bcc6" if night else "#fff8e6", 0.8))
+        bb.box((-X + 0.4, -3.0, 2.8), (0.5, 10.6, 5.6), mat("headboard", "#2a2420" if night else "#8a5a33", 0.6))
         for k in range(3):
             bb.box((-X + 0.1, 3.0 + k * 2.6, 7.0), (0.08, 2.0, 2.6), rng.choice(pcols))
         return bb.build()
@@ -447,51 +451,56 @@ def bedroom(rng, lk):
     def right():                                 # x = +X: desk, shelf, lamp
         out = [place("bookshelf", (X - 1.4, -6.5, 0.0), yaw=-90, scale=0.9)]
         db = Batch("desk")
-        wood = mat("desk_wood", "#e0a868", 0.5)
+        wood = mat("desk_wood", "#3a2f26" if night else "#e0a868", 0.5)
         db.box((X - 1.8, 2.5, 3.0), (3.2, 6.0, 0.3), wood)
         for dy in (-0.3, 5.3):
             db.box((X - 1.8, dy, 1.45), (3.0, 0.3, 2.9), wood)
         db.box((X - 1.6, 1.0, 3.9), (1.2, 1.6, 1.4), mat("monitor", "#202631", 0.4))
         db.box((X - 2.0, 1.0, 3.9), (0.05, 1.4, 1.1), emit_mat("screen", "#5ec8ff", 1.2))
-        db.box((X - 1.8, 4.3, 3.5), (0.6, 0.6, 0.7), mat("lamp", "#ffcf4d", 0.5))
+        db.box((X - 1.8, 4.3, 3.5), (0.6, 0.6, 0.7), mat("lamp", "#2a2a2a" if night else "#ffcf4d", 0.5))
         for k in range(3):
             db.box((X - 0.1, -1.0 + k * 3.0, 7.0), (0.08, 2.2, 2.8), rng.choice(pcols))
         out += db.build()
-        point((X - 1.8, 4.3, 4.6), "#ffcf8a", 120.0, 0.4)
+        point((X - 1.8, 4.3, 4.6), "#6b7a99" if night else "#ffcf8a", 25.0 if night else 120.0, 0.4)
         return out
 
     wall("room_back", (0, -Y - 0.25), (2 * X, 0.5), (0, -Y, 0), (0, 1, 0), back)
     def front():                                 # y = +Y: bedroom door, posters, hamper (seen in the mirror POV)
         fb = Batch("room_front_dressing")
         fb.box((-6.0, Y - 0.15, 4.0), (4.6, 0.3, 8.2), trim)
-        fb.box((-6.0, Y - 0.3, 3.9), (3.8, 0.2, 7.8), mat("room_door", "#f2f2ee", 0.5))
-        fb.box((-4.7, Y - 0.45, 3.8), (0.25, 0.2, 0.25), mat("knob", "#d4a017", 0.3))
+        fb.box((-6.0, Y - 0.3, 3.9), (3.8, 0.2, 7.8), mat("room_door", "#2f333c" if night else "#f2f2ee", 0.5))
+        fb.box((-4.7, Y - 0.45, 3.8), (0.25, 0.2, 0.25), mat("knob", "#7a6a3a" if night else "#d4a017", 0.3))
         posters(fb, rng, -2.0, 10.5, Y - 0.1, 4.2, 8.8, -1, pcols, every=(3.2, 4.0))
-        fb.box((8.0, Y - 1.5, 1.2), (2.2, 2.2, 2.4), mat("hamper", "#7bdff2", 0.7))
+        fb.box((8.0, Y - 1.5, 1.2), (2.2, 2.2, 2.4), mat("hamper", "#233039" if night else "#7bdff2", 0.7))
         return fb.build()
 
     wall("room_front", (0, Y + 0.25), (2 * X, 0.5), (0, Y, 0), (0, -1, 0), front)
     wall("room_left", (-X - 0.25, 0), (0.5, 2 * Y), (-X, 0, 0), (1, 0, 0), left)
     wall("room_right", (X + 0.25, 0), (0.5, 2 * Y), (X, 0, 0), (-1, 0, 0), right)
     rb = Batch("rug")
-    rb.cone((0.0, -2.0, 0.0), 4.6, 4.6, 0.06, mat("rug", "#ff8fab", 0.95), sides=28)
-    rb.cone((0.0, -2.0, 0.0), 3.0, 3.0, 0.08, mat("rug2", "#ffd6e0", 0.95), sides=28)
+    rb.cone((0.0, -2.0, 0.0), 4.6, 4.6, 0.06, mat("rug", "#2a303c" if night else "#ff8fab", 0.95), sides=28)
+    rb.cone((0.0, -2.0, 0.0), 3.0, 3.0, 0.08, mat("rug2", "#1c222c" if night else "#ffd6e0", 0.95), sides=28)
     rb.build(shadows=False)
     bb = Batch("beanbag")                        # the beanbag Leo saves for his best friend (cold_turkey)
-    bb.cone((-5.2, 2.0, 0.0), 1.6, 1.3, 1.1, mat("beanbag", "#f2c230", 0.85), sides=14)
-    bb.cone((-5.2, 2.0, 1.1), 1.3, 0.5, 0.6, mat("beanbag", "#f2c230", 0.85), sides=14)
+    bb.cone((-5.2, 2.0, 0.0), 1.6, 1.3, 1.1, mat("beanbag", "#2f2e36" if night else "#f2c230", 0.85), sides=14)
+    bb.cone((-5.2, 2.0, 1.1), 1.3, 0.5, 0.6, mat("beanbag", "#2f2e36" if night else "#f2c230", 0.85), sides=14)
     bb.build()
     tb = Batch("toys")
-    tb.box((5.5, 6.5, 1.0), (3.0, 2.0, 2.0), mat("toybox", "#ef476f", 0.6))
-    tb.box((5.5, 6.5, 2.05), (3.1, 2.1, 0.15), mat("toybox_lid", "#ffd166", 0.6))
-    tb.cone((3.2, 6.8, 0.0), 0.8, 0.8, 1.6, mat("ball", "#06d6a0", 0.5), sides=12)
+    tb.box((5.5, 6.5, 1.0), (3.0, 2.0, 2.0), mat("toybox", "#2a1f25" if night else "#ef476f", 0.6))
+    tb.box((5.5, 6.5, 2.05), (3.1, 2.1, 0.15), mat("toybox_lid", "#3a3230" if night else "#ffd166", 0.6))
+    tb.cone((3.2, 6.8, 0.0), 0.8, 0.8, 1.6, mat("ball", "#24332f" if night else "#06d6a0", 0.5), sides=12)
     tb.build()
     C = Batch("room_ceiling")
-    C.box((0, 0, H + 0.2), (2 * X + 40, 2 * Y + 40, 0.4), mat("ceiling", "#fbfbfb", 0.8))
-    C.cone((0.0, 0.0, H - 0.25), 1.6, 1.4, 0.25, emit_mat("ceil_lamp", "#fff7e8", 2.5), sides=20)
+    C.box((0, 0, H + 0.2), (2 * X + 40, 2 * Y + 40, 0.4), mat("ceiling", "#2a2d35" if night else "#fbfbfb", 0.8))
+    C.cone((0.0, 0.0, H - 0.25), 1.6, 1.4, 0.25, emit_mat("ceil_lamp", "#7f8aa3" if night else "#fff7e8",
+                                                             0.15 if night else 2.5), sides=20)
     cutaway(C.build(shadows=False), (0, 0, H), (0, 0, -1))
-    area_light((0.0, 0.0, H - 0.4), (5.0, 5.0), 900.0, "#fff1e0", shadow=True, square=True)
-    area_light((7.0, -Y + 1.0, 5.6), (5.0, 4.4), 500.0, "#d9efff", shadow=False, rot=(math.radians(90), 0, 0))
+    if night:                                    # dim cold key from the camera side: faces stay readable
+        point((0.0, 3.0, 6.0), "#8fa8d8", 180.0, 0.9)
+        area_light((7.0, -Y + 1.0, 5.6), (5.0, 4.4), 200.0, "#9fb8ff", shadow=False, rot=(math.radians(90), 0, 0))
+    else:
+        area_light((0.0, 0.0, H - 0.4), (5.0, 5.0), 900.0, "#fff1e0", shadow=True, square=True)
+        area_light((7.0, -Y + 1.0, 5.6), (5.0, 4.4), 500.0, "#d9efff", shadow=False, rot=(math.radians(90), 0, 0))
 
 
 # ------------------------------------------------------------------ park

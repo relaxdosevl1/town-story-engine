@@ -20,7 +20,7 @@ plan.json); `python make_video.py demo` renders it. The steps are:
 | scenes | **Every line happens in the place the script names.** School → hallway with lockers and kids. Walking to school → sidewalk with the school behind and a bus passing. Cafeteria → counter, trays, lunch lady. "In the mirror" → bedroom with a real mirror. |
 | fullness | Backgrounds are never empty. Extras walk the lanes and stand in groups (moves/crowd.py), set dressing fills every angle. Skip extras only where it makes no sense (alone in a bedroom, at night). |
 | captions | ONE word at a time, lowercase. Fredoka Bold, white, thick black outline, soft shadow, pop-in. Cap height 34/540 of the width, baseline 61 % down. No speech bubbles. |
-| colour | Vivid but not crunchy: `tools/grade.py` preset `vivid` (v2: slightly brighter, less contrast/saturation than v1). Applied to every frame in post. |
+| colour | Horror stories: `tools/grade.py` preset `horror` (dark, cold blue/green shadows, high contrast, soft vignette); it is the post default. Bright videos can pass `--grade vivid` (saturated, contrasty, warm Roblox look). Applied to every frame in post. |
 | music | Instrumental only: no sung words. Check a downloaded track with faster-whisper and cut around any vocals. Bed 21 dB under the voice, ducked under speech. |
 | sound | Foley on everything visible: footsteps per surface, body falls, cloth, landings. Story accents (sparkle, ding, boing) on the beats. Quality samples only (assets/sfx). **No ambience beds** (street/hallway/park noise reads as hiss): `story_render.py` leaves them out unless `--ambience` is passed. |
 | voice | `python make_video.py voice <name>` makes it from script.txt with the voice in settings.json (free Microsoft voice by default; Kokoro offline; ElevenLabs with a key). A recording at `audio/vo_raw.mp3` always wins. |
@@ -379,7 +379,7 @@ Steps, in order:
 
 1. Render the segments in parallel.
 2. Join them.
-3. Apply the vivid grade.
+3. Apply the colour grade (`horror` by default; `--grade vivid` or `--grade none` to change it).
 4. Generate foley and ambience.
 5. Add one-word captions.
 6. Mix: voice, music (`MUSIC_DB`), effects, ambience; -14 LUFS.

@@ -15,7 +15,8 @@ KEYS = os.path.join(ROOT, "keys.env")
 
 DEFAULTS = {
     "voice": {"provider": "edge", "speed": 1.1,
-              "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
+              "edge_voice": "en-US-AndrewNeural", "edge_rate": "", "edge_pitch": "",
+              "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
     "blender": "",
     "render_jobs": 3,
 }
