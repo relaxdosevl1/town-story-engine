@@ -90,11 +90,28 @@ def text(body, loc, size, color, rot=(math.radians(90), 0, math.radians(180)), e
     return ob
 
 
-def mirror(loc, w, h, yaw=0.0):
-    """Real mirror: metallic glass + a planar light probe (EEVEE renders true reflections on it)."""
+def mirror(loc, w, h, yaw=0.0, dark=False):
+    """Real mirror: metallic glass + a planar light probe (EEVEE renders true reflections on it).
+    dark=True (night / horror bedroom, 2026-12-20): an EMPTY dark glass with a cold sheen and no planar probe.
+    On headless GPU renders the metallic probe reads as a flat grey-purple sheet and fills the frame behind the
+    actor; the horror story also needs the glass to look empty (\"Milo wasn't in it\")."""
     m = bpy.data.materials.new("mirror")
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
+    if dark:
+        b.inputs["Base Color"].default_value = hexcol("#0b1219")
+        b.inputs["Metallic"].default_value = 0.0
+        b.inputs["Roughness"].default_value = 0.2
+        try:
+            b.inputs["Specular IOR Level"].default_value = 0.85
+        except KeyError:
+            pass
+        try:
+            b.inputs["Emission Color"].default_value = hexcol("#1b3347")
+            b.inputs["Emission Strength"].default_value = 0.35
+        except KeyError:
+            pass
+        return box("mirror", loc, (w, 0.05, h), m, yaw=yaw, bevel=0)
     b.inputs["Base Color"].default_value = (0.92, 0.95, 0.98, 1)
     b.inputs["Metallic"].default_value = 1.0
     b.inputs["Roughness"].default_value = 0.0
@@ -421,7 +438,7 @@ def bedroom(rng, lk):
 
     def back():                                  # y = -Y: mirror (centre), window (right), posters
         out = []
-        out.append(mirror((0.0, -Y + 0.46, 4.6), 3.6, 7.2))
+        out.append(mirror((0.0, -Y + 0.46, 4.6), 3.6, 7.2, dark=night))
         fr = Batch("mirror_frame")
         wood = mat("frame_wood", "#2f2a26" if night else "#8a5a33", 0.5)
         fr.box((0.0, -Y + 0.25, 4.6), (4.2, 0.3, 7.8), wood)

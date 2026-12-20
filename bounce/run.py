@@ -80,8 +80,12 @@ def main():
     if os.path.isdir(fdir) and not args.frames:
         for f in glob.glob(os.path.join(fdir, "*.png")):
             os.remove(f)
-    cmd = [blender_exe(), "-b", "--python", os.path.join(HERE, "render", "blender_render.py"), "--", bake, fdir,
-           "--res", args.res, "--samples", str(args.samples), "--blur", str(args.blur), "--dof", str(args.dof)]
+    cmd = [blender_exe(), "-b"]
+    gpu = os.environ.get("BLENDER_GPU_BACKEND")        # e.g. "opengl": headless GPUs where the 5.3 Vulkan
+    if gpu:                                            # default renders blank / grey frames
+        cmd += ["--gpu-backend", gpu]
+    cmd += ["--python", os.path.join(HERE, "render", "blender_render.py"), "--", bake, fdir,
+            "--res", args.res, "--samples", str(args.samples), "--blur", str(args.blur), "--dof", str(args.dof)]
     if args.frames:
         cmd += ["--frames", args.frames]
     if args.quality:
